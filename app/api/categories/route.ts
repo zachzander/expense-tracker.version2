@@ -29,21 +29,15 @@ export async function POST(request: NextRequest) {
     }
 
     try {
-        const { name, type, parentId } = await request.json();
+        const { name } = await request.json();
 
-        if (!name || !type) {
-            return NextResponse.json({ error: 'Name and type are required' }, { status: 400 });
-        }
-
-        if (type !== 'essential' && type !== 'non-essential') {
-            return NextResponse.json({ error: 'Type must be essential or non-essential' }, { status: 400 });
+        if (!name) {
+            return NextResponse.json({ error: 'Name is required' }, { status: 400 });
         }
 
         const categoryId = createCategory(
             session.userId,
-            name,
-            type,
-            parentId ? parseInt(parentId) : null
+            name
         );
 
         return NextResponse.json({

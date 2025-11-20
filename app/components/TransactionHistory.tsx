@@ -70,7 +70,12 @@ const TransactionHistory = ({ updateTrigger }: { updateTrigger: number }) => {
                                             {exp.description && <p className="text-xs text-gray-500">{exp.description}</p>}
                                         </div>
                                         <span className="text-xs text-gray-400">
-                                            {new Date(exp.timestamp).toLocaleTimeString()}
+                                            {new Date(exp.timestamp).toLocaleTimeString('en-IN', {
+                                                hour: '2-digit',
+                                                minute: '2-digit',
+                                                hour12: true,
+                                                timeZone: 'Asia/Kolkata'
+                                            })}
                                         </span>
                                     </div>
                                 </div>

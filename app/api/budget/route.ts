@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getSession } from '@/lib/auth';
-import { setDailyLimit, getDailyLimit, getDailyExpenses } from '@/lib/db';
+import { getUserFinancialProfile, getDailyExpenses } from '@/lib/db';
+import { calculateDailyBudget, checkBudgetAlert } from '@/lib/budget';
 
 export async function GET(request: NextRequest) {
     const sessionId = request.cookies.get('sessionId')?.value;
@@ -16,22 +17,33 @@ export async function GET(request: NextRequest) {
     const { searchParams } = new URL(request.url);
     const date = searchParams.get('date') || new Date().toISOString().split('T')[0];
 
-    const limit: any = getDailyLimit(session.userId, date);
-    const expenses: any = getDailyExpenses(session.userId, date);
+    // Get user's financial profile
+    const financialProfile = getUserFinancialProfile(session.userId);
 
-    const dailyLimit = limit?.limit_amount || 0;
-    const totalSpent = expenses?.total || 0;
-    const remaining = dailyLimit - totalSpent;
+    // Calculate daily budget from financial profile
+    const dailyBudget = financialProfile ? calculateDailyBudget(financialProfile) : 0;
+
+    // Get today's expenses
+    const expenses: any = getDailyExpenses(session.userId, date);
+    const spent = expenses?.total || 0;
+
+    // Calculate budget status
+    const budgetAlert = checkBudgetAlert(dailyBudget, spent);
+    const remaining = dailyBudget - spent;
 
     return NextResponse.json({
-        date,
-        dailyLimit,
-        totalSpent,
+        dailyBudget,
+        spent,
         remaining,
-        percentUsed: dailyLimit > 0 ? (totalSpent / dailyLimit) * 100 : 0
+        exceeded: budgetAlert.exceeded,
+        alert80Percent: budgetAlert.alert80Percent,
+        percentageSpent: budgetAlert.percentageSpent
     });
 }
 
+// DEPRECATED: Users no longer set daily limits manually
+// Budget is now auto-calculated from financial profile
+/*
 export async function POST(request: NextRequest) {
     const sessionId = request.cookies.get('sessionId')?.value;
     if (!sessionId) {
@@ -62,3 +74,4 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({ error: 'Failed to set daily limit' }, { status: 500 });
     }
 }
+*/

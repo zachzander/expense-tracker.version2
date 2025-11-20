@@ -22,16 +22,11 @@ export async function POST(request: NextRequest) {
         const userId = createUser(username, pin, securityAnswer);
 
         // Create default categories
-        const essentialId = createCategory(Number(userId), 'Essential', 'essential');
-        const nonEssentialId = createCategory(Number(userId), 'Non-Essential', 'non-essential');
-
-        // Create default subcategories
-        createCategory(Number(userId), 'Food', 'essential', Number(essentialId));
-        createCategory(Number(userId), 'Transportation', 'essential', Number(essentialId));
-        createCategory(Number(userId), 'Bills', 'essential', Number(essentialId));
-
-        createCategory(Number(userId), 'Entertainment', 'non-essential', Number(nonEssentialId));
-        createCategory(Number(userId), 'Shopping', 'non-essential', Number(nonEssentialId));
+        createCategory(Number(userId), 'Food');
+        createCategory(Number(userId), 'Entertainment');
+        createCategory(Number(userId), 'Grocery');
+        createCategory(Number(userId), 'Health');
+        createCategory(Number(userId), 'Other');
 
         return NextResponse.json({
             success: true,
